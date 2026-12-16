@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ShiireIchiran } from './ShiireIchiran.js';
-import type { JuyouKansatsu } from './JuyouKansatsu.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,20 +17,23 @@ import type {
 
 export namespace KakakuSokutei {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'computedAt'
+    | 'confidenceScore'
     | 'createdAt'
-    | 'currentPrice'
     | 'egressPermitted'
     | 'entityId'
+    | 'estimatedPrice'
     | 'estimateId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'marketCap'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceMethod'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'volume24h';
+    | 'validationDigest';
 
   export interface Links {
-    readonly demandObservation: $SingleLinkAccessor<JuyouKansatsu>;
     readonly listing: $SingleLinkAccessor<ShiireIchiran>;
   }
 
@@ -39,15 +41,27 @@ export namespace KakakuSokutei {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CurrentPrice'
+     *   display name: 'ComputedAt'
      */
-    readonly currentPrice: $PropType['double'] | undefined;
+    readonly computedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConfidenceScore'
+     */
+    readonly confidenceScore: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreatedAt'
+     */
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -60,6 +74,12 @@ export namespace KakakuSokutei {
      *   display name: 'EntityId'
      */
     readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'EstimatedPrice'
+     */
+    readonly estimatedPrice: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -81,9 +101,21 @@ export namespace KakakuSokutei {
     /**
      *   property status: active
      *
-     *   display name: 'MarketCap'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly marketCap: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceMethod'
+     */
+    readonly sourceMethod: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -96,12 +128,6 @@ export namespace KakakuSokutei {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Volume24h'
-     */
-    readonly volume24h: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -132,7 +158,7 @@ export interface KakakuSokutei extends $ObjectTypeDefinition {
     strictProps: KakakuSokutei.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KakakuSokutei';
-    description: 'A price estimate record for a given listing, including current market price and historical valuation data.';
+    description: 'A computed or submitted price estimate for a given listing or market segment.';
     displayName: 'Price Estimate';
     icon: {
       type: 'blueprint';
@@ -141,13 +167,12 @@ export interface KakakuSokutei extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      demandObservation: $ObjectMetadata.Link<JuyouKansatsu, false>;
       listing: $ObjectMetadata.Link<ShiireIchiran, false>;
     };
     pluralDisplayName: '';
@@ -157,15 +182,27 @@ export interface KakakuSokutei extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CurrentPrice'
+       *   display name: 'ComputedAt'
        */
-      currentPrice: $PropertyDef<'double', 'nullable', 'single'>;
+      computedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConfidenceScore'
+       */
+      confidenceScore: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreatedAt'
+       */
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -178,6 +215,12 @@ export interface KakakuSokutei extends $ObjectTypeDefinition {
        *   display name: 'EntityId'
        */
       entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EstimatedPrice'
+       */
+      estimatedPrice: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,9 +242,21 @@ export interface KakakuSokutei extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MarketCap'
+       *   display name: 'OntologyVerificationState'
        */
-      marketCap: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceMethod'
+       */
+      sourceMethod: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -214,12 +269,6 @@ export interface KakakuSokutei extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Volume24h'
-       */
-      volume24h: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.KakakuSokutei';
     status: 'ACTIVE';

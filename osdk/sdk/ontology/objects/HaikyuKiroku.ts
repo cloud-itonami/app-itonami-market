@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ShiireIchiran } from './ShiireIchiran.js';
+import type { KotodamaRegistry } from './KotodamaRegistry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,48 +18,57 @@ import type {
 
 export namespace HaikyuKiroku {
   export type PropertyKeys =
-    | 'bundleSizeBytes'
+    | 'builtAt'
+    | 'bundleId'
+    | 'bundleVersion'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'distributedAt'
-    | 'distributionId'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isGuestAccessible'
-    | 'targetSurface'
+    | 'isDeployable'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly distributions: ShiireIchiran.ObjectSet;
+    readonly listings: ShiireIchiran.ObjectSet;
+    readonly registryEntry: $SingleLinkAccessor<KotodamaRegistry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BundleSizeBytes'
+     *   display name: 'BuiltAt'
      */
-    readonly bundleSizeBytes: $PropType['integer'] | undefined;
+    readonly builtAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'BundleId'
+     */
+    readonly bundleId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'BundleVersion'
+     */
+    readonly bundleVersion: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DistributedAt'
-     */
-    readonly distributedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DistributionId'
-     */
-    readonly distributionId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +96,21 @@ export namespace HaikyuKiroku {
     /**
      *   property status: active
      *
-     *   display name: 'IsGuestAccessible'
+     *   display name: 'IsDeployable'
      */
-    readonly isGuestAccessible: $PropType['boolean'] | undefined;
+    readonly isDeployable: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetSurface'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly targetSurface: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,8 +153,8 @@ export interface HaikyuKiroku extends $ObjectTypeDefinition {
     strictProps: HaikyuKiroku.StrictProps;
     requiredProps: 'entityId';
     apiName: 'HaikyuKiroku';
-    description: 'A log entry tracking the distribution and delivery of market data artifacts through the appview surface.';
-    displayName: 'Distribution Log';
+    description: 'A deployable distribution bundle containing guest/host artifacts for the market appview surface.';
+    displayName: 'Distribution Bundle';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,13 +162,14 @@ export interface HaikyuKiroku extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      distributions: $ObjectMetadata.Link<ShiireIchiran, true>;
+      listings: $ObjectMetadata.Link<ShiireIchiran, true>;
+      registryEntry: $ObjectMetadata.Link<KotodamaRegistry, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,27 +178,33 @@ export interface HaikyuKiroku extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BundleSizeBytes'
+       *   display name: 'BuiltAt'
        */
-      bundleSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      builtAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'BundleId'
+       */
+      bundleId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'BundleVersion'
+       */
+      bundleVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DistributedAt'
-       */
-      distributedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DistributionId'
-       */
-      distributionId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +232,21 @@ export interface HaikyuKiroku extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsGuestAccessible'
+       *   display name: 'IsDeployable'
        */
-      isGuestAccessible: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isDeployable: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetSurface'
+       *   display name: 'OntologyVerificationState'
        */
-      targetSurface: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

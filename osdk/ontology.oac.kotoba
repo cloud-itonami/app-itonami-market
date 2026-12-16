@@ -6,103 +6,137 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-market")
   (:iri-base "https://itonami.cloud/ns/itonami-market#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :itonami-market/ShiireIchiran
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-market/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :itonami-market/entityId)
-    (:required [:itonami-market/entityId :itonami-market/listingId :itonami-market/title :itonami-market/postedAt :itonami-market/isActive :itonami-market/supplyVolume])
-    (:invariant "A listing must remain active only while its associated price estimate has not been marked stale and its supply volume exceeds zero.")
-    (:meaning "governor"))
+    (:required [:itonami-market/entityId :itonami-market/listingId :itonami-market/title :itonami-market/unitPrice :itonami-market/availableQuantity :itonami-market/postedAt :itonami-market/isActive])
+    (:invariant "A listing must have a validationDigest matching its executionMode before admission to VALIDATE_AND_EXECUTE.")
+    (:meaning "Supply-side listing artifact governed by the market ontology"))
 
   (class :itonami-market/KakakuSokutei
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-market/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :itonami-market/entityId)
-    (:required [:itonami-market/entityId :itonami-market/estimateId :itonami-market/currentPrice :itonami-market/marketCap :itonami-market/volume24h])
-    (:invariant "Market cap must always equal current price multiplied by total supply volume; any divergence triggers a revaluation flag.")
-    (:meaning "evaluator"))
-
-  (class :itonami-market/JuyouKansatsu
-    (:extends [:kotoba/Resource])
-    (:implements [:itonami-market/DomainGovernedArtifact])
-    (:primary-key :itonami-market/entityId)
-    (:required [:itonami-market/entityId :itonami-market/observationId :itonami-market/demandLevel :itonami-market/observedAt :itonami-market/isAnomalous :itonami-market/sourceChannel])
-    (:invariant "A demand observation is flagged anomalous when its demand level deviates more than two standard deviations from the rolling 24-hour mean.")
-    (:meaning "sentinel"))
+    (:required [:itonami-market/entityId :itonami-market/estimateId :itonami-market/estimatedPrice :itonami-market/confidenceScore :itonami-market/computedAt :itonami-market/sourceMethod])
+    (:invariant "estimatedPrice must be positive and confidenceScore must be in [0.0, 1.0].")
+    (:meaning "Price estimation artifact with confidence-weighted output"))
 
   (class :itonami-market/SeisanKessai
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-market/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :itonami-market/entityId)
-    (:required [:itonami-market/entityId :itonami-market/settlementId :itonami-market/settledAmount :itonami-market/settledAt :itonami-market/isReconciled :itonami-market/clearingHouseRef])
-    (:invariant "A settlement cannot be marked reconciled until all linked listings have confirmed receipt of the settled amount within the clearinghouse win")
-    (:meaning "reconciler"))
+    (:required [:itonami-market/entityId :itonami-market/settlementId :itonami-market/settledAmount :itonami-market/settledAt :itonami-market/status])
+    (:invariant "status transitions are monotonic: PENDING → EXECUTED or PENDING → FAILED, never reversed.")
+    (:meaning "Settlement execution artifact in the capital-flow clearinghouse"))
+
+  (class :itonami-market/JuyouKansatsu
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-market/entityId)
+    (:required [:itonami-market/entityId :itonami-market/signalId :itonami-market/signalStrength :itonami-market/observedAt :itonami-market/volume24h :itonami-market/marketCap])
+    (:invariant "signalStrength and volume24h must be non-negative; observedAt must precede any linked settlement.")
+    (:meaning "Demand observation artifact capturing market microstructure signals"))
 
   (class :itonami-market/HaikyuKiroku
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-market/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :itonami-market/entityId)
-    (:required [:itonami-market/entityId :itonami-market/distributionId :itonami-market/targetSurface :itonami-market/distributedAt :itonami-market/isGuestAccessible :itonami-market/bundleSizeBytes])
-    (:invariant "A distribution bundle marked guest-accessible must pass the guest-form validation gate before deployment to the public surface.")
-    (:meaning "accessor"))
+    (:required [:itonami-market/entityId :itonami-market/bundleId :itonami-market/bundleVersion :itonami-market/builtAt :itonami-market/isDeployable])
+    (:invariant "isDeployable can only be true after deploy-gate.test.mjs passes; bundleVersion must be semver-valid.")
+    (:meaning "Distribution bundle artifact for guest/host appview surface deployment"))
 
-  (relation :itonami-market/listingHasPriceEstimate
+  (class :itonami-market/KotodamaRegistry
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-market/entityId)
+    (:required [:itonami-market/entityId :itonami-market/registryId :itonami-market/uiType :itonami-market/performerType :itonami-market/registeredAt :itonami-market/sourceRevision])
+    (:invariant "uiType must be 'appview' and performerType must be 'service' per kotodama.jsonld contract.")
+    (:meaning "Registry artifact binding Kotoba S-form metadata to governed ontology"))
+
+  (relation :itonami-market/listingHasEstimate
     (:from :itonami-market/ShiireIchiran)
     (:to :itonami-market/KakakuSokutei)
     (:foreign-key :itonami-market/entityId))
 
-  (relation :itonami-market/listingHasDemandObservation
+  (relation :itonami-market/listingSettledBy
     (:from :itonami-market/ShiireIchiran)
-    (:to :itonami-market/JuyouKansatsu)
+    (:to :itonami-market/SeisanKessai)
     (:foreign-key :itonami-market/entityId))
 
-  (relation :itonami-market/settlementReferencesListing
-    (:from :itonami-market/SeisanKessai)
+  (relation :itonami-market/demandSignalForListing
+    (:from :itonami-market/JuyouKansatsu)
     (:to :itonami-market/ShiireIchiran)
     (:foreign-key :itonami-market/entityId))
 
-  (relation :itonami-market/distributionCoversListing
+  (relation :itonami-market/bundleContainsListing
     (:from :itonami-market/HaikyuKiroku)
     (:to :itonami-market/ShiireIchiran)
     (:foreign-key :itonami-market/entityId))
 
-  (relation :itonami-market/demandObservationInformsEstimate
-    (:from :itonami-market/JuyouKansatsu)
-    (:to :itonami-market/KakakuSokutei)
+  (relation :itonami-market/registryGovernsBundle
+    (:from :itonami-market/KotodamaRegistry)
+    (:to :itonami-market/HaikyuKiroku)
     (:foreign-key :itonami-market/entityId))
+
+  (cross-relation :itonami-market/itonamiMarketToRepositoryAnchor
+    (:from :itonami-market/ShiireIchiran)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :itonami-market/repositoryAnchorId))
+
+  (cross-relation :itonami-market/itonamiMarketToCanonicalParent
+    (:from :itonami-market/ShiireIchiran)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :itonami-market/canonicalTargetId))
 
   (action :itonami-market/post-new-listing
     (:target :itonami-market/ShiireIchiran)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new listing record on the Etzhayyim market with initial pricing and supply metadata."))
+    (:meaning "Creates a new procurement listing on the market with pricing and availability metadata."))
 
   (action :itonami-market/update-price-estimate
     (:target :itonami-market/KakakuSokutei)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Refreshes the current price, market cap, and volume metrics for a given price estimate record."))
-
-  (action :itonami-market/record-demand-signal
-    (:target :itonami-market/JuyouKansatsu)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Logs a new demand observation from market participants into the observation ledger."))
+    (:meaning "Updates or creates a price estimate for a given listing with confidence scoring."))
 
   (action :itonami-market/execute-settlement
     (:target :itonami-market/SeisanKessai)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Initiates and records a capital-flow settlement transaction against a listing."))
+    (:meaning "Executes a capital-flow settlement between parties, transitioning status to EXECUTED."))
+
+  (action :itonami-market/record-demand-signal
+    (:target :itonami-market/JuyouKansatsu)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records an observed demand signal including volume, market cap, and signal strength."))
 
   (action :itonami-market/deploy-distribution-bundle
     (:target :itonami-market/HaikyuKiroku)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Triggers the distribution of a market data artifact bundle to the target appview surface."))
+    (:meaning "Deploys a distribution bundle after passing deploy-gate checks, marking it as deployable."))
+
+  (action :itonami-market/register-kotodama-entry
+    (:target :itonami-market/KotodamaRegistry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a Kotoba S-form artifact in the Kotodama registry with UI and performer type metadata."))
 
 )

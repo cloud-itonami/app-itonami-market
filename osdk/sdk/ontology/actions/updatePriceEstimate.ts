@@ -11,17 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace updatePriceEstimate {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    computedAt: {
+      displayName: 'ComputedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    confidenceScore: {
+      displayName: 'ConfidenceScore';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    currentPrice: {
-      displayName: 'CurrentPrice';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -34,6 +46,12 @@ export namespace updatePriceEstimate {
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    estimatedPrice: {
+      displayName: 'EstimatedPrice';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
     };
     estimateId: {
       displayName: 'EstimateId';
@@ -53,11 +71,23 @@ export namespace updatePriceEstimate {
       nullable: false;
       type: 'string';
     };
-    marketCap: {
-      displayName: 'MarketCap';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'double';
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceMethod: {
+      displayName: 'SourceMethod';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -71,25 +101,25 @@ export namespace updatePriceEstimate {
       nullable: false;
       type: 'string';
     };
-    volume24h: {
-      displayName: 'Volume24h';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
   };
 
   /**
-   * Refreshes the current price, market cap, and volume metrics for a given price estimate record.
+   * Updates or creates a price estimate for a given listing with confidence scoring.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly currentPrice: ActionParam.PrimitiveType<'double'>;
+    readonly computedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly confidenceScore: ActionParam.PrimitiveType<'double'>;
+
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
+
+    readonly estimatedPrice: ActionParam.PrimitiveType<'double'>;
 
     readonly estimateId: ActionParam.PrimitiveType<'string'>;
 
@@ -97,19 +127,21 @@ export namespace updatePriceEstimate {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly marketCap: ActionParam.PrimitiveType<'double'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceMethod?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly volume24h?: ActionParam.PrimitiveType<'integer'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Refreshes the current price, market cap, and volume metrics for a given price estimate record.
+     * Updates or creates a price estimate for a given listing with confidence scoring.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: updatePriceEstimate.Params,
@@ -124,28 +156,32 @@ export namespace updatePriceEstimate {
 }
 
 /**
- * Refreshes the current price, market cap, and volume metrics for a given price estimate record.
+ * Updates or creates a price estimate for a given listing with confidence scoring.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [computedAt]
+ * @param {ActionParam.PrimitiveType<"double">} confidenceScore
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"double">} currentPrice
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"double">} estimatedPrice
  * @param {ActionParam.PrimitiveType<"string">} estimateId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"double">} marketCap
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [sourceMethod]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"integer">} [volume24h]
  */
 export interface updatePriceEstimate extends ActionDefinition<updatePriceEstimate.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'updatePriceEstimate';
-    description: 'Refreshes the current price, market cap, and volume metrics for a given price estimate record.';
+    description: 'Updates or creates a price estimate for a given listing with confidence scoring.';
     displayName: 'Update Price Estimate';
     modifiedEntities: {
       KakakuSokutei: {

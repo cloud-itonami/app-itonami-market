@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,60 +34,101 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-market under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
 export const objShiireIchiran = defineObject({
   apiName: "ShiireIchiran",
-  displayName: "Listing Record",
-  pluralDisplayName: "Listing Records",
-  description: "A posted listing on the Etzhayyim market representing an asset or service offering with pricing and availability metadata.",
+  displayName: "Procurement Listing",
+  pluralDisplayName: "Procurement Listings",
+  description: "A posted listing on the market representing a supply-side offering with pricing and availability metadata.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -92,13 +136,17 @@ export const objShiireIchiran = defineObject({
     entityId: str(),
     listingId: str(),
     title: str(),
+    unitPrice: dbl(),
+    availableQuantity: int(),
     postedAt: ts(),
     isActive: bool(),
-    supplyVolume: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,44 +156,24 @@ export const objKakakuSokutei = defineObject({
   apiName: "KakakuSokutei",
   displayName: "Price Estimate",
   pluralDisplayName: "Price Estimates",
-  description: "A price estimate record for a given listing, including current market price and historical valuation data.",
+  description: "A computed or submitted price estimate for a given listing or market segment.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     estimateId: str(),
-    currentPrice: dbl(),
-    marketCap: dbl(),
-    volume24h: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objJuyouKansatsu = defineObject({
-  apiName: "JuyouKansatsu",
-  displayName: "Demand Observation",
-  pluralDisplayName: "Demand Observations",
-  description: "An observed demand signal captured from market participants, used to inform pricing and supply decisions.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    observationId: str(),
-    demandLevel: int(),
-    observedAt: ts(),
-    isAnomalous: bool(),
-    sourceChannel: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    estimatedPrice: dbl(),
+    confidenceScore: dbl(),
+    computedAt: ts(),
+    sourceMethod: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -155,7 +183,7 @@ export const objSeisanKessai = defineObject({
   apiName: "SeisanKessai",
   displayName: "Settlement Record",
   pluralDisplayName: "Settlement Records",
-  description: "A settlement record documenting the clearing and settlement of a capital-flow transaction on the market.",
+  description: "A settlement record capturing the execution of a capital-flow transaction between parties.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -164,12 +192,41 @@ export const objSeisanKessai = defineObject({
     settlementId: str(),
     settledAmount: dbl(),
     settledAt: ts(),
-    isReconciled: bool(),
-    clearingHouseRef: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    status: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objJuyouKansatsu = defineObject({
+  apiName: "JuyouKansatsu",
+  displayName: "Demand Signal",
+  pluralDisplayName: "Demand Signals",
+  description: "An observed demand signal from the market indicating supply-demand imbalance or purchasing intent.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    signalId: str(),
+    signalStrength: dbl(),
+    observedAt: ts(),
+    volume24h: int(),
+    marketCap: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -177,36 +234,65 @@ export const objSeisanKessai = defineObject({
 
 export const objHaikyuKiroku = defineObject({
   apiName: "HaikyuKiroku",
-  displayName: "Distribution Log",
-  pluralDisplayName: "Distribution Logs",
-  description: "A log entry tracking the distribution and delivery of market data artifacts through the appview surface.",
+  displayName: "Distribution Bundle",
+  pluralDisplayName: "Distribution Bundles",
+  description: "A deployable distribution bundle containing guest/host artifacts for the market appview surface.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    distributionId: str(),
-    targetSurface: str(),
-    distributedAt: ts(),
-    isGuestAccessible: bool(),
-    bundleSizeBytes: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    bundleId: str(),
+    bundleVersion: str(),
+    builtAt: ts(),
+    isDeployable: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkListingHasPriceEstimate = defineLink({
-  apiName: "listingHasPriceEstimate",
+export const objKotodamaRegistry = defineObject({
+  apiName: "KotodamaRegistry",
+  displayName: "Kotodama Registry Entry",
+  pluralDisplayName: "Kotodama Registry Entrys",
+  description: "A registry entry linking a Kotoba S-form artifact to its governed ontology metadata.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    registryId: str(),
+    uiType: str(),
+    performerType: str(),
+    registeredAt: ts(),
+    sourceRevision: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkListingHasEstimate = defineLink({
+  apiName: "listingHasEstimate",
   one: {
     object: objShiireIchiran,
     metadata: {
-      apiName: "priceEstimates",
-      displayName: "priceEstimates",
-      pluralDisplayName: "priceEstimates",
+      apiName: "estimates",
+      displayName: "estimates",
+      pluralDisplayName: "estimates",
       visibility: "NORMAL",
     },
   },
@@ -222,33 +308,10 @@ export const linkListingHasPriceEstimate = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkListingHasDemandObservation = defineLink({
-  apiName: "listingHasDemandObservation",
+export const linkListingSettledBy = defineLink({
+  apiName: "listingSettledBy",
   one: {
     object: objShiireIchiran,
-    metadata: {
-      apiName: "demandObservations",
-      displayName: "demandObservations",
-      pluralDisplayName: "demandObservations",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objJuyouKansatsu,
-    metadata: {
-      apiName: "listing",
-      displayName: "listing",
-      pluralDisplayName: "listing",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkSettlementReferencesListing = defineLink({
-  apiName: "settlementReferencesListing",
-  one: {
-    object: objSeisanKessai,
     metadata: {
       apiName: "settlements",
       displayName: "settlements",
@@ -257,6 +320,29 @@ export const linkSettlementReferencesListing = defineLink({
     },
   },
   toMany: {
+    object: objSeisanKessai,
+    metadata: {
+      apiName: "listing",
+      displayName: "listing",
+      pluralDisplayName: "listing",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkDemandSignalForListing = defineLink({
+  apiName: "demandSignalForListing",
+  one: {
+    object: objJuyouKansatsu,
+    metadata: {
+      apiName: "signals",
+      displayName: "signals",
+      pluralDisplayName: "signals",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
     object: objShiireIchiran,
     metadata: {
       apiName: "listing",
@@ -268,63 +354,109 @@ export const linkSettlementReferencesListing = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkDistributionCoversListing = defineLink({
-  apiName: "distributionCoversListing",
+export const linkBundleContainsListing = defineLink({
+  apiName: "bundleContainsListing",
   one: {
     object: objHaikyuKiroku,
     metadata: {
-      apiName: "distributions",
-      displayName: "distributions",
-      pluralDisplayName: "distributions",
+      apiName: "listings",
+      displayName: "listings",
+      pluralDisplayName: "listings",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objShiireIchiran,
     metadata: {
-      apiName: "listingRef4",
-      displayName: "listingRef4",
-      pluralDisplayName: "listingRef4",
+      apiName: "bundle",
+      displayName: "bundle",
+      pluralDisplayName: "bundle",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkDemandObservationInformsEstimate = defineLink({
-  apiName: "demandObservationInformsEstimate",
+export const linkRegistryGovernsBundle = defineLink({
+  apiName: "registryGovernsBundle",
   one: {
-    object: objJuyouKansatsu,
+    object: objKotodamaRegistry,
     metadata: {
-      apiName: "informedEstimates",
-      displayName: "informedEstimates",
-      pluralDisplayName: "informedEstimates",
+      apiName: "governedBundles",
+      displayName: "governedBundles",
+      pluralDisplayName: "governedBundles",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objKakakuSokutei,
+    object: objHaikyuKiroku,
     metadata: {
-      apiName: "demandObservation",
-      displayName: "demandObservation",
-      pluralDisplayName: "demandObservation",
+      apiName: "registryEntry",
+      displayName: "registryEntry",
+      pluralDisplayName: "registryEntry",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "itonamiMarketToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiMarketGovernedRecords",
+      displayName: "itonamiMarketGovernedRecords",
+      pluralDisplayName: "itonamiMarketGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objShiireIchiran,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "itonamiMarketToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiMarketDomainItems",
+      displayName: "itonamiMarketDomainItems",
+      pluralDisplayName: "itonamiMarketDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objShiireIchiran,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionPostNewListing = defineCreateObjectAction({
   objectType: objShiireIchiran,
   apiName: "post-new-listing",
   displayName: "Post New Listing",
-  description: "Creates a new listing record on the Etzhayyim market with initial pricing and supply metadata.",
+  description: "Creates a new procurement listing on the market with pricing and availability metadata.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     listingId: reqStr(),
     title: reqStr(),
-    postedAt: reqTs(),
+    unitPrice: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -337,32 +469,13 @@ export const actionUpdatePriceEstimate = defineCreateObjectAction({
   objectType: objKakakuSokutei,
   apiName: "update-price-estimate",
   displayName: "Update Price Estimate",
-  description: "Refreshes the current price, market cap, and volume metrics for a given price estimate record.",
+  description: "Updates or creates a price estimate for a given listing with confidence scoring.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     estimateId: reqStr(),
-    currentPrice: reqDbl(),
-    marketCap: reqDbl(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRecordDemandSignal = defineCreateObjectAction({
-  objectType: objJuyouKansatsu,
-  apiName: "record-demand-signal",
-  displayName: "Record Demand Signal",
-  description: "Logs a new demand observation from market participants into the observation ledger.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    observationId: reqStr(),
-    demandLevel: reqInt(),
-    observedAt: reqTs(),
+    estimatedPrice: reqDbl(),
+    confidenceScore: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -375,7 +488,7 @@ export const actionExecuteSettlement = defineCreateObjectAction({
   objectType: objSeisanKessai,
   apiName: "execute-settlement",
   displayName: "Execute Settlement",
-  description: "Initiates and records a capital-flow settlement transaction against a listing.",
+  description: "Executes a capital-flow settlement between parties, transitioning status to EXECUTED.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
@@ -390,17 +503,55 @@ export const actionExecuteSettlement = defineCreateObjectAction({
   },
 });
 
+export const actionRecordDemandSignal = defineCreateObjectAction({
+  objectType: objJuyouKansatsu,
+  apiName: "record-demand-signal",
+  displayName: "Record Demand Signal",
+  description: "Records an observed demand signal including volume, market cap, and signal strength.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    signalId: reqStr(),
+    signalStrength: reqDbl(),
+    observedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
 export const actionDeployDistributionBundle = defineCreateObjectAction({
   objectType: objHaikyuKiroku,
   apiName: "deploy-distribution-bundle",
   displayName: "Deploy Distribution Bundle",
-  description: "Triggers the distribution of a market data artifact bundle to the target appview surface.",
+  description: "Deploys a distribution bundle after passing deploy-gate checks, marking it as deployable.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    distributionId: reqStr(),
-    targetSurface: reqStr(),
-    distributedAt: reqTs(),
+    bundleId: reqStr(),
+    bundleVersion: reqStr(),
+    builtAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRegisterKotodamaEntry = defineCreateObjectAction({
+  objectType: objKotodamaRegistry,
+  apiName: "register-kotodama-entry",
+  displayName: "Register Kotodama Entry",
+  description: "Registers a Kotoba S-form artifact in the Kotodama registry with UI and performer type metadata.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    registryId: reqStr(),
+    uiType: reqStr(),
+    performerType: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

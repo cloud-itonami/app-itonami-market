@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ShiireIchiran } from './ShiireIchiran.js';
-import type { KakakuSokutei } from './KakakuSokutei.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,37 +17,39 @@ import type {
 
 export namespace JuyouKansatsu {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'demandLevel'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isAnomalous'
-    | 'observationId'
+    | 'marketCap'
     | 'observedAt'
-    | 'sourceChannel'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'signalId'
+    | 'signalStrength'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'volume24h';
 
   export interface Links {
-    readonly informedEstimates: KakakuSokutei.ObjectSet;
-    readonly listing: $SingleLinkAccessor<ShiireIchiran>;
+    readonly signals: ShiireIchiran.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DemandLevel'
+     *   display name: 'CreatedAt'
      */
-    readonly demandLevel: $PropType['integer'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -76,15 +77,9 @@ export namespace JuyouKansatsu {
     /**
      *   property status: active
      *
-     *   display name: 'IsAnomalous'
+     *   display name: 'MarketCap'
      */
-    readonly isAnomalous: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ObservationId'
-     */
-    readonly observationId: $PropType['string'] | undefined;
+    readonly marketCap: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -94,9 +89,27 @@ export namespace JuyouKansatsu {
     /**
      *   property status: active
      *
-     *   display name: 'SourceChannel'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourceChannel: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SignalId'
+     */
+    readonly signalId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SignalStrength'
+     */
+    readonly signalStrength: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -109,6 +122,12 @@ export namespace JuyouKansatsu {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Volume24h'
+     */
+    readonly volume24h: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -139,8 +158,8 @@ export interface JuyouKansatsu extends $ObjectTypeDefinition {
     strictProps: JuyouKansatsu.StrictProps;
     requiredProps: 'entityId';
     apiName: 'JuyouKansatsu';
-    description: 'An observed demand signal captured from market participants, used to inform pricing and supply decisions.';
-    displayName: 'Demand Observation';
+    description: 'An observed demand signal from the market indicating supply-demand imbalance or purchasing intent.';
+    displayName: 'Demand Signal';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,14 +167,13 @@ export interface JuyouKansatsu extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      informedEstimates: $ObjectMetadata.Link<KakakuSokutei, true>;
-      listing: $ObjectMetadata.Link<ShiireIchiran, false>;
+      signals: $ObjectMetadata.Link<ShiireIchiran, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,15 +182,15 @@ export interface JuyouKansatsu extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DemandLevel'
+       *   display name: 'CreatedAt'
        */
-      demandLevel: $PropertyDef<'integer', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,15 +218,9 @@ export interface JuyouKansatsu extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsAnomalous'
+       *   display name: 'MarketCap'
        */
-      isAnomalous: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ObservationId'
-       */
-      observationId: $PropertyDef<'string', 'nullable', 'single'>;
+      marketCap: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,9 +230,27 @@ export interface JuyouKansatsu extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SourceChannel'
+       *   display name: 'OntologyVerificationState'
        */
-      sourceChannel: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SignalId'
+       */
+      signalId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SignalStrength'
+       */
+      signalStrength: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,6 +263,12 @@ export interface JuyouKansatsu extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Volume24h'
+       */
+      volume24h: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.JuyouKansatsu';
     status: 'ACTIVE';

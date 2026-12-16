@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordDemandSignal {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    demandLevel: {
-      displayName: 'DemandLevel';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,17 +47,11 @@ export namespace recordDemandSignal {
       nullable: false;
       type: 'string';
     };
-    isAnomalous: {
-      displayName: 'IsAnomalous';
+    marketCap: {
+      displayName: 'MarketCap';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
-    };
-    observationId: {
-      displayName: 'ObservationId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
+      type: 'double';
     };
     observedAt: {
       displayName: 'ObservedAt';
@@ -65,11 +59,29 @@ export namespace recordDemandSignal {
       nullable: false;
       type: 'timestamp';
     };
-    sourceChannel: {
-      displayName: 'SourceChannel';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    signalId: {
+      displayName: 'SignalId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    signalStrength: {
+      displayName: 'SignalStrength';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -83,15 +95,21 @@ export namespace recordDemandSignal {
       nullable: false;
       type: 'string';
     };
+    volume24h: {
+      displayName: 'Volume24h';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
   };
 
   /**
-   * Logs a new demand observation from market participants into the observation ledger.
+   * Records an observed demand signal including volume, market cap, and signal strength.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly demandLevel: ActionParam.PrimitiveType<'integer'>;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,23 +119,29 @@ export namespace recordDemandSignal {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isAnomalous?: ActionParam.PrimitiveType<'boolean'> | null;
-
-    readonly observationId: ActionParam.PrimitiveType<'string'>;
+    readonly marketCap?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly observedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly sourceChannel?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly signalId: ActionParam.PrimitiveType<'string'>;
+
+    readonly signalStrength: ActionParam.PrimitiveType<'double'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly volume24h?: ActionParam.PrimitiveType<'integer'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Logs a new demand observation from market participants into the observation ledger.
+     * Records an observed demand signal including volume, market cap, and signal strength.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordDemandSignal.Params,
@@ -132,29 +156,32 @@ export namespace recordDemandSignal {
 }
 
 /**
- * Logs a new demand observation from market participants into the observation ledger.
+ * Records an observed demand signal including volume, market cap, and signal strength.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"integer">} demandLevel
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isAnomalous]
- * @param {ActionParam.PrimitiveType<"string">} observationId
+ * @param {ActionParam.PrimitiveType<"double">} [marketCap]
  * @param {ActionParam.PrimitiveType<"timestamp">} observedAt
- * @param {ActionParam.PrimitiveType<"string">} [sourceChannel]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} signalId
+ * @param {ActionParam.PrimitiveType<"double">} signalStrength
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"integer">} [volume24h]
  */
 export interface recordDemandSignal extends ActionDefinition<recordDemandSignal.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordDemandSignal';
-    description: 'Logs a new demand observation from market participants into the observation ledger.';
+    description: 'Records an observed demand signal including volume, market cap, and signal strength.';
     displayName: 'Record Demand Signal';
     modifiedEntities: {
       JuyouKansatsu: {
