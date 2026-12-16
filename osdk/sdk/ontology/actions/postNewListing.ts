@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace postNewListing {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    availableQuantity: {
+      displayName: 'AvailableQuantity';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -53,23 +65,35 @@ export namespace postNewListing {
       nullable: false;
       type: 'string';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     postedAt: {
       displayName: 'PostedAt';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'timestamp';
     };
-    supplyVolume: {
-      displayName: 'SupplyVolume';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
     };
     title: {
       displayName: 'Title';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    unitPrice: {
+      displayName: 'UnitPrice';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,9 +110,13 @@ export namespace postNewListing {
   };
 
   /**
-   * Creates a new listing record on the Etzhayyim market with initial pricing and supply metadata.
+   * Creates a new procurement listing on the market with pricing and availability metadata.
    */
   export interface Params {
+    readonly availableQuantity?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -103,11 +131,15 @@ export namespace postNewListing {
 
     readonly listingId: ActionParam.PrimitiveType<'string'>;
 
-    readonly postedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly supplyVolume?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly postedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly title: ActionParam.PrimitiveType<'string'>;
+
+    readonly unitPrice: ActionParam.PrimitiveType<'double'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace postNewListing {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new listing record on the Etzhayyim market with initial pricing and supply metadata.
+     * Creates a new procurement listing on the market with pricing and availability metadata.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: postNewListing.Params,
@@ -132,12 +164,14 @@ export namespace postNewListing {
 }
 
 /**
- * Creates a new listing record on the Etzhayyim market with initial pricing and supply metadata.
+ * Creates a new procurement listing on the market with pricing and availability metadata.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"integer">} [availableQuantity]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
@@ -145,16 +179,18 @@ export namespace postNewListing {
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
  * @param {ActionParam.PrimitiveType<"string">} listingId
- * @param {ActionParam.PrimitiveType<"timestamp">} postedAt
- * @param {ActionParam.PrimitiveType<"integer">} [supplyVolume]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [postedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} title
+ * @param {ActionParam.PrimitiveType<"double">} unitPrice
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface postNewListing extends ActionDefinition<postNewListing.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'postNewListing';
-    description: 'Creates a new listing record on the Etzhayyim market with initial pricing and supply metadata.';
+    description: 'Creates a new procurement listing on the market with pricing and availability metadata.';
     displayName: 'Post New Listing';
     modifiedEntities: {
       ShiireIchiran: {

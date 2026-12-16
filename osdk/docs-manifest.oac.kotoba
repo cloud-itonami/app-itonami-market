@@ -1,0 +1,36 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-market
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.itonamimarket.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-market")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 4)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 2097)
+    (:md/sha256 "022ad594e5b549fc673323801929459842fa7af236be73cc42324ad1d1a47fbe"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 9544)
+    (:md/sha256 "6e33c542af720a29a8ed569e10a5cb872e237e7f08a97a085116886ad811a452"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 5141)
+    (:md/sha256 "56c057dec67963fb1d8dab698bd98f6024c2c951eab12c2087efeb6ebac500bf"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "market-data/README.md")
+    (:md/role :readme)
+    (:md/bytes 5104)
+    (:md/sha256 "c6b1cb99b5e479d6587eb72558f378354f1681b6b7a8cbe32cfb905661463c0c"))
+
+)

@@ -11,29 +11,35 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace deployDistributionBundle {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    bundleSizeBytes: {
-      displayName: 'BundleSizeBytes';
+    builtAt: {
+      displayName: 'BuiltAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    bundleId: {
+      displayName: 'BundleId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    bundleVersion: {
+      displayName: 'BundleVersion';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    distributedAt: {
-      displayName: 'DistributedAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    distributionId: {
-      displayName: 'DistributionId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -59,16 +65,22 @@ export namespace deployDistributionBundle {
       nullable: false;
       type: 'string';
     };
-    isGuestAccessible: {
-      displayName: 'IsGuestAccessible';
+    isDeployable: {
+      displayName: 'IsDeployable';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    targetSurface: {
-      displayName: 'TargetSurface';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,16 +98,18 @@ export namespace deployDistributionBundle {
   };
 
   /**
-   * Triggers the distribution of a market data artifact bundle to the target appview surface.
+   * Deploys a distribution bundle after passing deploy-gate checks, marking it as deployable.
    */
   export interface Params {
-    readonly bundleSizeBytes?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly builtAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly bundleId: ActionParam.PrimitiveType<'string'>;
+
+    readonly bundleVersion: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly distributedAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly distributionId: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -105,9 +119,11 @@ export namespace deployDistributionBundle {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isGuestAccessible?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isDeployable?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly targetSurface: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace deployDistributionBundle {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Triggers the distribution of a market data artifact bundle to the target appview surface.
+     * Deploys a distribution bundle after passing deploy-gate checks, marking it as deployable.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: deployDistributionBundle.Params,
@@ -132,29 +148,31 @@ export namespace deployDistributionBundle {
 }
 
 /**
- * Triggers the distribution of a market data artifact bundle to the target appview surface.
+ * Deploys a distribution bundle after passing deploy-gate checks, marking it as deployable.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} [bundleSizeBytes]
+ * @param {ActionParam.PrimitiveType<"timestamp">} builtAt
+ * @param {ActionParam.PrimitiveType<"string">} bundleId
+ * @param {ActionParam.PrimitiveType<"string">} bundleVersion
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} distributedAt
- * @param {ActionParam.PrimitiveType<"string">} distributionId
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isGuestAccessible]
- * @param {ActionParam.PrimitiveType<"string">} targetSurface
+ * @param {ActionParam.PrimitiveType<"boolean">} [isDeployable]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface deployDistributionBundle extends ActionDefinition<deployDistributionBundle.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'deployDistributionBundle';
-    description: 'Triggers the distribution of a market data artifact bundle to the target appview surface.';
+    description: 'Deploys a distribution bundle after passing deploy-gate checks, marking it as deployable.';
     displayName: 'Deploy Distribution Bundle';
     modifiedEntities: {
       HaikyuKiroku: {

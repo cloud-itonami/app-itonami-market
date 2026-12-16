@@ -17,30 +17,32 @@ import type {
 
 export namespace SeisanKessai {
   export type PropertyKeys =
-    | 'clearingHouseRef'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isReconciled'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'settledAmount'
     | 'settledAt'
     | 'settlementId'
+    | 'status'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly settlements: ShiireIchiran.ObjectSet;
+    readonly listing: $SingleLinkAccessor<ShiireIchiran>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ClearingHouseRef'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly clearingHouseRef: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,9 +76,15 @@ export namespace SeisanKessai {
     /**
      *   property status: active
      *
-     *   display name: 'IsReconciled'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isReconciled: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -95,6 +103,12 @@ export namespace SeisanKessai {
      *   display name: 'SettlementId'
      */
     readonly settlementId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Status'
+     */
+    readonly status: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface SeisanKessai extends $ObjectTypeDefinition {
     strictProps: SeisanKessai.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SeisanKessai';
-    description: 'A settlement record documenting the clearing and settlement of a capital-flow transaction on the market.';
+    description: 'A settlement record capturing the execution of a capital-flow transaction between parties.';
     displayName: 'Settlement Record';
     icon: {
       type: 'blueprint';
@@ -146,13 +160,13 @@ export interface SeisanKessai extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      settlements: $ObjectMetadata.Link<ShiireIchiran, true>;
+      listing: $ObjectMetadata.Link<ShiireIchiran, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +175,9 @@ export interface SeisanKessai extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ClearingHouseRef'
+       *   display name: 'CanonicalTargetId'
        */
-      clearingHouseRef: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,9 +211,15 @@ export interface SeisanKessai extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsReconciled'
+       *   display name: 'OntologyVerificationState'
        */
-      isReconciled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,6 +238,12 @@ export interface SeisanKessai extends $ObjectTypeDefinition {
        *   display name: 'SettlementId'
        */
       settlementId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Status'
+       */
+      status: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
